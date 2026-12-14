@@ -7,6 +7,7 @@ configured countries and cities so that each node holds a fresh cached copy.
 
 Environment variables (list values are separated by ';'):
   S3_PATHS             S3 paths to watch, "bucket/prefix/" or "bucket" (whole bucket).
+                       Separated by ';' or ','.
   CDN_URL_PREFIXES     One URL prefix per S3 path, e.g. "https://cdn.example.com/static/".
   EDGE_COUNTRIES_OR_CITIES  Countries and/or cities from the edge list, mixed freely, e.g.
                        "Tokyo;Germany;United States". Case, accents and punctuation are ignored.
@@ -188,8 +189,9 @@ def _log(message, **fields):
     logger.info(message, extra={"type": message, **fields})
 
 
-def _env_list(name):
-    items = [item.strip() for item in os.environ.get(name, "").split(";") if item.strip()]
+def _env_list(name, separators=";"):
+    items = [item.strip() for item in re.split(f"[{re.escape(separators)}]", os.environ.get(name, ""))
+             if item.strip()]
     if not items:
         raise ValueError(f"environment variable {name} is empty")
     return items
@@ -208,7 +210,7 @@ def matches_file_patterns(key, patterns):
 
 
 def load_routes():
-    paths = _env_list("S3_PATHS")
+    paths = _env_list("S3_PATHS", ";,")
     url_prefixes = _env_list("CDN_URL_PREFIXES")
     if len(paths) != len(url_prefixes):
         raise ValueError("S3_PATHS and CDN_URL_PREFIXES must have the same number of entries, "

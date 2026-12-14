@@ -28,7 +28,7 @@ Parameters:
   S3Paths:
     Type: String
     Description: >-
-      S3 paths to watch, separated by ';'. Format bucket/prefix/ or bucket for the
+      S3 paths to watch, separated by ';' or ','. Format bucket/prefix/ or bucket for the
       whole bucket. Every file created or overwritten under a path, including
       sub-folders, is prewarmed. Example: my-bucket/static/;other-bucket/img/
     AllowedPattern: ".+"

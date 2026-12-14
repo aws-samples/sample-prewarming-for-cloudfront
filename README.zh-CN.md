@@ -51,7 +51,7 @@ aws cloudformation deploy --region us-west-2 --stack-name cdn-prewarm-forwarder 
 
 ## 参数
 
-列表值用 `;` 分隔。
+列表值用 `;` 分隔。`S3Paths` 和 `BucketNames` 也可以用 `,`。
 
 **中央堆栈**
 

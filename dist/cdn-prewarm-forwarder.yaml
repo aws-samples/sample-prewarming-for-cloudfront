@@ -23,9 +23,9 @@ Parameters:
     AllowedPattern: "^arn:aws[a-z-]*:events:[a-z0-9-]+:[0-9]{12}:event-bus/.+$"
   BucketNames:
     Type: String
-    Description: "Watched buckets in this region, separated by ';'. Example: my-bucket;other-bucket"
-    AllowedPattern: "^[a-z0-9][a-z0-9.-]*(;[a-z0-9][a-z0-9.-]*)*$"
-    ConstraintDescription: "Bucket names separated by ';', without spaces, e.g. my-bucket;other-bucket"
+    Description: "Watched buckets in this region, separated by ';' or ','. Example: my-bucket;other-bucket"
+    AllowedPattern: "^[a-z0-9][a-z0-9.-]*([;,][a-z0-9][a-z0-9.-]*)*$"
+    ConstraintDescription: "Bucket names separated by ';' or ',', without spaces, e.g. my-bucket;other-bucket"
   KeyPrefixes:
     Type: String
     Description: >-
@@ -76,11 +76,11 @@ Resources:
         - FilterByPrefix
         - !Sub
           - '{"source":["aws.s3"],"detail-type":["Object Created"],"detail":{"bucket":{"name":["${Buckets}"]},"object":{"key":[{"prefix":"${Prefixes}"}]}}}'
-          - Buckets: !Join ['","', !Split [";", !Ref BucketNames]]
+          - Buckets: !Join ['","', !Split [";", !Join [";", !Split [",", !Ref BucketNames]]]]
             Prefixes: !Join ['"},{"prefix":"', !Split [";", !Ref KeyPrefixes]]
         - !Sub
           - '{"source":["aws.s3"],"detail-type":["Object Created"],"detail":{"bucket":{"name":["${Buckets}"]}}}'
-          - Buckets: !Join ['","', !Split [";", !Ref BucketNames]]
+          - Buckets: !Join ['","', !Split [";", !Join [";", !Split [",", !Ref BucketNames]]]]
       Targets:
         - Id: central-bus
           Arn: !Ref CentralEventBusArn
@@ -129,7 +129,7 @@ Resources:
                   - ";"
                   - !Sub
                     - arn:*:s3:::${Joined}
-                    - Joined: !Join [";arn:*:s3:::", !Split [";", !Ref BucketNames]]
+                    - Joined: !Join [";arn:*:s3:::", !Split [";", !Join [";", !Split [",", !Ref BucketNames]]]]
 
   EnableEventBridgeFunction:
     # checkov:skip=CKV_AWS_115:Custom resource, invoked only by CloudFormation once per stack create or update
@@ -232,7 +232,7 @@ Resources:
     Condition: EnableEventBridge
     Properties:
       ServiceToken: !GetAtt EnableEventBridgeFunction.Arn
-      BucketNames: !Split [";", !Ref BucketNames]
+      BucketNames: !Split [";", !Join [";", !Split [",", !Ref BucketNames]]]
 
 Outputs:
   ForwardRuleArn:

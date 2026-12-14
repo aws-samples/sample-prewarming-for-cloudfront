@@ -51,7 +51,7 @@ aws cloudformation deploy --region us-west-2 --stack-name cdn-prewarm-forwarder 
 
 ## Parameters
 
-Separate list values with `;`.
+Separate list values with `;`. `S3Paths` and `BucketNames` also accept `,`.
 
 **Central stack**
 
