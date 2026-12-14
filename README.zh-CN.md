@@ -6,7 +6,7 @@
 
 > **免责声明。** 本代码仅供演示和学习。在生产环境使用前，请自行完成安全、成本和运维方面的评估与测试。
 
-![架构图](architecture.png)
+![架构图](architecture.zh-CN.png)
 
 ```
 S3 bucket (any region) ──> default event bus ──forwarding rule──> cdn-prewarm-bus (central region) ──> prewarm Lambda
